@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- OpenStreetMap'ten gelen ağda üç kavşağın ışıklarını düzeltir. -->
+<nodes>
+    <!-- K1: Kuzey yan yol x Alemdar Caddesi (ışığı zaten var, sabit zamanlı yapılıyor) -->
+    <node id="cluster_4883607431_8149761648" type="traffic_light" tlType="static"/>
+
+    <!-- K2: Kuzey yan yol x Leyla Atakan Caddesi (ışık ekleniyor) -->
+    <node id="cluster_6117702763_9652934393" type="traffic_light" tlType="static"/>
+
+    <!-- K3: Kuzey yan yol x Adliye dönüş yolu (üç parça tek ışıklı kavşak yapılıyor) -->
+    <join id="K3" type="traffic_light"
+          nodes="cluster_1295374297_1295374327 13203276366 2363062583"/>
+</nodes>
