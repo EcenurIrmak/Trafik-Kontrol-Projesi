@@ -1,0 +1,18 @@
+{
+  "aciklama": "Spark pencere analizinin ayarları. Eşikler ilk deneyden sonra ClickHouse verisine bakılarak ayarlanacak.",
+  "kafka_adresi": "kafka:9092",
+  "topic_olcum": "trafik.olcum",
+  "topic_gosterge": "trafik.gosterge",
+  "pencere_uzunlugu": "90 seconds",
+  "pencere_kayma": "5 seconds",
+  "gec_veri_payi": "5 seconds",
+  "tetikleme_araligi": "1 second",
+  "checkpoint": "/tmp/spark-checkpoint",
+  "olcut": "ort_kuyruk",
+  "esikler": {"orta": 5, "yuksek": 12},
+  "ana_yonler": {
+    "K1": ["bati", "dogu"],
+    "K2": ["bati", "dogu"],
+    "K3": ["bati", "dogu"]
+  }
+}
