@@ -1,0 +1,26 @@
+{
+  "aciklama": "Araç sayıları saat başına araçtır. Değiştirdikten sonra veri_uret.py yeniden çalıştırılmalı.",
+  "ag": "../ag/izmit.net.xml",
+  "azami_hiz_ms": 13.89,
+  "dilimler": [
+    {"ad": "S1_normal",  "bas": 0,    "son": 900,  "talep": "normal"},
+    {"ad": "S2_yogun",   "bas": 900,  "son": 1620, "talep": "yogun"},
+    {"ad": "S2_azalma",  "bas": 1620, "son": 1800, "talep": "normal"},
+    {"ad": "S3_bozulma", "bas": 1800, "son": 2700, "talep": "normal"}
+  ],
+  "kapanan_seritler": [
+    {"serit": "227656401#0_0", "bas": 1800, "son": 2700, "yer": "K1 batı girişi, sağ şerit"}
+  ],
+  "akislar": [
+    {"ad": "bati_dogu",      "nereden": "227656401#0", "uzerinden": "227656401#11", "nereye": "227656401#13", "normal": 550, "yogun": 770},
+    {"ad": "bati_leyla",     "nereden": "227656401#0", "nereye": "144045138#9",  "normal": 150, "yogun": 210},
+    {"ad": "bati_adliye",    "nereden": "227656401#0", "nereye": "114331716#1",  "normal": 200, "yogun": 280},
+    {"ad": "dogu_bati",      "nereden": "83239161",    "nereye": "227656439#5",  "normal": 480, "yogun": 1000},
+    {"ad": "dogu_leyla",     "nereden": "83239161",    "nereye": "144045138#9",  "normal": 120, "yogun": 180},
+    {"ad": "alemdar_bati",   "nereden": "227606973#0", "nereye": "227656439#5",  "normal": 250, "yogun": 280},
+    {"ad": "alemdar_dogu",   "nereden": "227606973#0", "uzerinden": "227656401#11", "nereye": "227656401#13", "normal": 100, "yogun": 120},
+    {"ad": "adliye_dogu",    "nereden": "114331701#0", "nereye": "227656401#13", "normal": 150, "yogun": 170},
+    {"ad": "adliye_bati",    "nereden": "114331701#0", "nereye": "227656439#5",  "normal": 100, "yogun": 120},
+    {"ad": "cumhuriyet_bati", "nereden": "200976551#0", "uzerinden": "215342657#0", "nereye": "227656439#5", "normal": 40, "yogun": 50}
+  ]
+}

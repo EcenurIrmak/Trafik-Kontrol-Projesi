@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<additional>
+    <rerouter id="kapanma_0" edges="227656401#0">
+        <interval begin="1800" end="2700">
+            <closingLaneReroute id="227656401#0_0" disallow="all" />
+        </interval>
+    </rerouter>
+</additional>

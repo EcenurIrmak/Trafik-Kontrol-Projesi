@@ -1,0 +1,54 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<routes>
+    <vType id="araba" vClass="passenger" sigma="0.5" maxSpeed="13.89" />
+    <route id="bati_dogu" edges="227656401#0 227656401#3 227656401#6 227656401#6-AddedOffRampEdge 227656401#11 227656401#13-AddedOnRampEdge 227656401#13" />
+    <route id="bati_leyla" edges="227656401#0 227656401#3 1436504662#0 144045138#0 144045138#1 144045138#6 144045138#9" />
+    <route id="bati_adliye" edges="227656401#0 227656401#3 227656401#6 227656401#6-AddedOffRampEdge 227656433#0 227656430 114331716#1-AddedOnRampEdge 114331716#1" />
+    <route id="dogu_bati" edges="83239161 83239161-AddedOffRampEdge 114331705#0 1020572264 227656432#0 227656432#1 227656439#1 227656439#5" />
+    <route id="dogu_leyla" edges="83239161 83239161-AddedOffRampEdge 114331705#0 1020572264 227656432#0 227656441 144045138#1 144045138#6 144045138#9" />
+    <route id="alemdar_bati" edges="227606973#0 227606973#4 227606973#6 227606973#7 496684848#1 227656439#5" />
+    <route id="alemdar_dogu" edges="227606973#0 227606973#4 227606973#6 227606973#7 496684848#1 227656401#3 227656401#6 227656401#6-AddedOffRampEdge 227656401#11 227656401#13-AddedOnRampEdge 227656401#13" />
+    <route id="adliye_dogu" edges="114331701#0 114331701#0-AddedOffRampEdge 193784541#0 227656401#13-AddedOnRampEdge 227656401#13" />
+    <route id="adliye_bati" edges="114331701#0 114331701#0-AddedOffRampEdge 114331701#1 227656432#0 227656432#1 227656439#1 227656439#5" />
+    <route id="cumhuriyet_bati" edges="200976551#0 200976551#12 200976551#14 200976551#17 200976551#21 200976551#22 215342711#0 215342657#0 1050421450#0 227656439#1 227656439#5" />
+    <flow id="S1_normal.bati_dogu" type="araba" route="bati_dogu" begin="0" end="900" probability="0.15278" departLane="best" departSpeed="max" />
+    <flow id="S1_normal.bati_leyla" type="araba" route="bati_leyla" begin="0" end="900" probability="0.04167" departLane="best" departSpeed="max" />
+    <flow id="S1_normal.bati_adliye" type="araba" route="bati_adliye" begin="0" end="900" probability="0.05556" departLane="best" departSpeed="max" />
+    <flow id="S1_normal.dogu_bati" type="araba" route="dogu_bati" begin="0" end="900" probability="0.13333" departLane="best" departSpeed="max" />
+    <flow id="S1_normal.dogu_leyla" type="araba" route="dogu_leyla" begin="0" end="900" probability="0.03333" departLane="best" departSpeed="max" />
+    <flow id="S1_normal.alemdar_bati" type="araba" route="alemdar_bati" begin="0" end="900" probability="0.06944" departLane="best" departSpeed="max" />
+    <flow id="S1_normal.alemdar_dogu" type="araba" route="alemdar_dogu" begin="0" end="900" probability="0.02778" departLane="best" departSpeed="max" />
+    <flow id="S1_normal.adliye_dogu" type="araba" route="adliye_dogu" begin="0" end="900" probability="0.04167" departLane="best" departSpeed="max" />
+    <flow id="S1_normal.adliye_bati" type="araba" route="adliye_bati" begin="0" end="900" probability="0.02778" departLane="best" departSpeed="max" />
+    <flow id="S1_normal.cumhuriyet_bati" type="araba" route="cumhuriyet_bati" begin="0" end="900" probability="0.01111" departLane="best" departSpeed="max" />
+    <flow id="S2_yogun.bati_dogu" type="araba" route="bati_dogu" begin="900" end="1620" probability="0.21389" departLane="best" departSpeed="max" />
+    <flow id="S2_yogun.bati_leyla" type="araba" route="bati_leyla" begin="900" end="1620" probability="0.05833" departLane="best" departSpeed="max" />
+    <flow id="S2_yogun.bati_adliye" type="araba" route="bati_adliye" begin="900" end="1620" probability="0.07778" departLane="best" departSpeed="max" />
+    <flow id="S2_yogun.dogu_bati" type="araba" route="dogu_bati" begin="900" end="1620" probability="0.27778" departLane="best" departSpeed="max" />
+    <flow id="S2_yogun.dogu_leyla" type="araba" route="dogu_leyla" begin="900" end="1620" probability="0.05000" departLane="best" departSpeed="max" />
+    <flow id="S2_yogun.alemdar_bati" type="araba" route="alemdar_bati" begin="900" end="1620" probability="0.07778" departLane="best" departSpeed="max" />
+    <flow id="S2_yogun.alemdar_dogu" type="araba" route="alemdar_dogu" begin="900" end="1620" probability="0.03333" departLane="best" departSpeed="max" />
+    <flow id="S2_yogun.adliye_dogu" type="araba" route="adliye_dogu" begin="900" end="1620" probability="0.04722" departLane="best" departSpeed="max" />
+    <flow id="S2_yogun.adliye_bati" type="araba" route="adliye_bati" begin="900" end="1620" probability="0.03333" departLane="best" departSpeed="max" />
+    <flow id="S2_yogun.cumhuriyet_bati" type="araba" route="cumhuriyet_bati" begin="900" end="1620" probability="0.01389" departLane="best" departSpeed="max" />
+    <flow id="S2_azalma.bati_dogu" type="araba" route="bati_dogu" begin="1620" end="1800" probability="0.15278" departLane="best" departSpeed="max" />
+    <flow id="S2_azalma.bati_leyla" type="araba" route="bati_leyla" begin="1620" end="1800" probability="0.04167" departLane="best" departSpeed="max" />
+    <flow id="S2_azalma.bati_adliye" type="araba" route="bati_adliye" begin="1620" end="1800" probability="0.05556" departLane="best" departSpeed="max" />
+    <flow id="S2_azalma.dogu_bati" type="araba" route="dogu_bati" begin="1620" end="1800" probability="0.13333" departLane="best" departSpeed="max" />
+    <flow id="S2_azalma.dogu_leyla" type="araba" route="dogu_leyla" begin="1620" end="1800" probability="0.03333" departLane="best" departSpeed="max" />
+    <flow id="S2_azalma.alemdar_bati" type="araba" route="alemdar_bati" begin="1620" end="1800" probability="0.06944" departLane="best" departSpeed="max" />
+    <flow id="S2_azalma.alemdar_dogu" type="araba" route="alemdar_dogu" begin="1620" end="1800" probability="0.02778" departLane="best" departSpeed="max" />
+    <flow id="S2_azalma.adliye_dogu" type="araba" route="adliye_dogu" begin="1620" end="1800" probability="0.04167" departLane="best" departSpeed="max" />
+    <flow id="S2_azalma.adliye_bati" type="araba" route="adliye_bati" begin="1620" end="1800" probability="0.02778" departLane="best" departSpeed="max" />
+    <flow id="S2_azalma.cumhuriyet_bati" type="araba" route="cumhuriyet_bati" begin="1620" end="1800" probability="0.01111" departLane="best" departSpeed="max" />
+    <flow id="S3_bozulma.bati_dogu" type="araba" route="bati_dogu" begin="1800" end="2700" probability="0.15278" departLane="best" departSpeed="max" />
+    <flow id="S3_bozulma.bati_leyla" type="araba" route="bati_leyla" begin="1800" end="2700" probability="0.04167" departLane="best" departSpeed="max" />
+    <flow id="S3_bozulma.bati_adliye" type="araba" route="bati_adliye" begin="1800" end="2700" probability="0.05556" departLane="best" departSpeed="max" />
+    <flow id="S3_bozulma.dogu_bati" type="araba" route="dogu_bati" begin="1800" end="2700" probability="0.13333" departLane="best" departSpeed="max" />
+    <flow id="S3_bozulma.dogu_leyla" type="araba" route="dogu_leyla" begin="1800" end="2700" probability="0.03333" departLane="best" departSpeed="max" />
+    <flow id="S3_bozulma.alemdar_bati" type="araba" route="alemdar_bati" begin="1800" end="2700" probability="0.06944" departLane="best" departSpeed="max" />
+    <flow id="S3_bozulma.alemdar_dogu" type="araba" route="alemdar_dogu" begin="1800" end="2700" probability="0.02778" departLane="best" departSpeed="max" />
+    <flow id="S3_bozulma.adliye_dogu" type="araba" route="adliye_dogu" begin="1800" end="2700" probability="0.04167" departLane="best" departSpeed="max" />
+    <flow id="S3_bozulma.adliye_bati" type="araba" route="adliye_bati" begin="1800" end="2700" probability="0.02778" departLane="best" departSpeed="max" />
+    <flow id="S3_bozulma.cumhuriyet_bati" type="araba" route="cumhuriyet_bati" begin="1800" end="2700" probability="0.01111" departLane="best" departSpeed="max" />
+</routes>

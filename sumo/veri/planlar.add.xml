@@ -1,0 +1,57 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<additional>
+    <tlLogic id="GS_cluster_4883607431_8149761648" type="static" programID="ana_yogun" offset="0">
+        <phase duration="59" state="rrrGGgGG" />
+        <phase duration="4" state="rrryyyyy" />
+        <phase duration="23" state="GGGrrrrr" />
+        <phase duration="4" state="yyyrrrrr" />
+    </tlLogic>
+    <tlLogic id="GS_cluster_4883607431_8149761648" type="static" programID="yan_yogun" offset="0">
+        <phase duration="23" state="rrrGGgGG" />
+        <phase duration="4" state="rrryyyyy" />
+        <phase duration="59" state="GGGrrrrr" />
+        <phase duration="4" state="yyyrrrrr" />
+    </tlLogic>
+    <tlLogic id="GS_cluster_4883607431_8149761648" type="static" programID="sabit" offset="0">
+        <phase duration="41" state="rrrGGgGG" />
+        <phase duration="4" state="rrryyyyy" />
+        <phase duration="41" state="GGGrrrrr" />
+        <phase duration="4" state="yyyrrrrr" />
+    </tlLogic>
+    <tlLogic id="cluster_6117702763_9652934393" type="static" programID="ana_yogun" offset="0">
+        <phase duration="59" state="rrGGGrrr" />
+        <phase duration="4" state="rryyyrrr" />
+        <phase duration="23" state="GGrrrGGg" />
+        <phase duration="4" state="yyrrryyy" />
+    </tlLogic>
+    <tlLogic id="cluster_6117702763_9652934393" type="static" programID="yan_yogun" offset="0">
+        <phase duration="23" state="rrGGGrrr" />
+        <phase duration="4" state="rryyyrrr" />
+        <phase duration="59" state="GGrrrGGg" />
+        <phase duration="4" state="yyrrryyy" />
+    </tlLogic>
+    <tlLogic id="cluster_6117702763_9652934393" type="static" programID="sabit" offset="0">
+        <phase duration="41" state="rrGGGrrr" />
+        <phase duration="4" state="rryyyrrr" />
+        <phase duration="41" state="GGrrrGGg" />
+        <phase duration="4" state="yyrrryyy" />
+    </tlLogic>
+    <tlLogic id="K3" type="static" programID="ana_yogun" offset="0">
+        <phase duration="59" state="GGGgGGrrrrrr" />
+        <phase duration="4" state="yyyyyyrrrrrr" />
+        <phase duration="23" state="rrrrrrGGGgGg" />
+        <phase duration="4" state="rrrrrryyyyyy" />
+    </tlLogic>
+    <tlLogic id="K3" type="static" programID="yan_yogun" offset="0">
+        <phase duration="23" state="GGGgGGrrrrrr" />
+        <phase duration="4" state="yyyyyyrrrrrr" />
+        <phase duration="59" state="rrrrrrGGGgGg" />
+        <phase duration="4" state="rrrrrryyyyyy" />
+    </tlLogic>
+    <tlLogic id="K3" type="static" programID="sabit" offset="0">
+        <phase duration="41" state="GGGgGGrrrrrr" />
+        <phase duration="4" state="yyyyyyrrrrrr" />
+        <phase duration="41" state="rrrrrrGGGgGg" />
+        <phase duration="4" state="rrrrrryyyyyy" />
+    </tlLogic>
+</additional>

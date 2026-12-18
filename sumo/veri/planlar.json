@@ -1,0 +1,14 @@
+{
+  "aciklama": "Yeşil süreleri saniyedir. ana: yan yol boyunca giden akım, yan: ona bağlanan akımlar.",
+  "sari": 4,
+  "planlar": {
+    "ana_yogun": {"ana": 59, "yan": 23},
+    "yan_yogun": {"ana": 23, "yan": 59},
+    "sabit":     {"ana": 41, "yan": 41}
+  },
+  "kavsaklar": {
+    "K1": {"isik": "GS_cluster_4883607431_8149761648",     "ana": "rrrGGgGG",     "yan": "GGGrrrrr"},
+    "K2": {"isik": "cluster_6117702763_9652934393",        "ana": "rrGGGrrr",     "yan": "GGrrrGGg"},
+    "K3": {"isik": "K3",                                   "ana": "GGGgGGrrrrrr", "yan": "rrrrrrGGGgGg"}
+  }
+}
