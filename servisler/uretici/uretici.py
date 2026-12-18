@@ -47,7 +47,7 @@ def argumanlar():
 class Kavsak:
     """Bir ışıklı kavşağın giriş şeritlerini ve bir önceki adımın durumunu tutar."""
 
-    def __init__(self, ad, isik_id, yaklasim_adlari):
+    def __init__(self, ad, isik_id, yaklasim_adlari, ek_yollar):
         self.ad = ad
         self.isik = isik_id
         # Işığın kontrol ettiği giriş şeritleri -> hangi yön (bati, dogu, ...)
@@ -55,6 +55,10 @@ class Kavsak:
         for serit in dict.fromkeys(traci.trafficlight.getControlledLanes(isik_id)):
             yol = traci.lane.getEdgeID(serit)
             self.seritler[serit] = yaklasim_adlari.get(yol, yol)
+        # Kısa girişlerde kuyruk bir önceki yola taşar; o yolun şeritlerini de ekle
+        for yol, yon in ek_yollar.items():
+            for i in range(traci.edge.getLaneNumber(yol)):
+                self.seritler[f"{yol}_{i}"] = yon
         self.onceki_araclar = {}  # yön -> o yöndeki araç kimlikleri
         self.onceki_hiz = {}      # araç -> hız
 
@@ -127,7 +131,7 @@ def main():
     traci.start([program, "-c", str(PROJE / ayar["sumo_ayar"]), "--seed", str(arg.tohum),
                  "--start", "--quit-on-end"])
 
-    kavsaklar = [Kavsak(ad, k["isik"], ayar["yaklasimlar"].get(ad, {}))
+    kavsaklar = [Kavsak(ad, k["isik"], ayar["yaklasimlar"].get(ad, {}), ayar["ek_yollar"].get(ad, {}))
                  for ad, k in planlar["kavsaklar"].items()]
     deney_id = f'{arg.kontrol}_t{arg.tohum}_{datetime.now():%Y%m%d_%H%M%S}'
     baslangic = datetime.now(timezone.utc)  # simülasyonun 0. saniyesine karşılık gelen an
