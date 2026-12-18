@@ -103,6 +103,34 @@ services:
       - grafana-data:/var/lib/grafana
       - ./grafana/provisioning:/etc/grafana/provisioning:ro
 
+  # Pencere tabanlı analiz: trafik.olcum -> trafik.gosterge
+  # Çalışmasını izlemek: docker compose logs -f spark
+  spark:
+    image: spark:4.0.1-scala2.13-java17-python3-ubuntu
+    user: root
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+    restart: on-failure
+    environment:
+      AYAR_DOSYASI: /app/ayarlar/spark.json
+    volumes:
+      - ./servisler/spark:/app/kod:ro
+      - ./ayarlar:/app/ayarlar:ro
+      - spark-paketler:/tmp/.ivy2
+    ports:
+      - "4040:4040"
+    command:
+      - /opt/spark/bin/spark-submit
+      - --packages
+      - org.apache.spark:spark-sql-kafka-0-10_2.13:4.0.1
+      - --conf
+      - spark.jars.ivy=/tmp/.ivy2
+      - --driver-memory
+      - 1g
+      - /app/kod/spark_isleme.py
+
 volumes:
   clickhouse-data:
   grafana-data:
+  spark-paketler:
