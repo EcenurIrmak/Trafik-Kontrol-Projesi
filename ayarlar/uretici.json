@@ -1,0 +1,16 @@
+{
+  "aciklama": "SUMO'dan Kafka'ya veri gönderen servisin ayarları. Kod içinde sabit değer yok, hepsi burada.",
+  "kafka_adresi": "localhost:29092",
+  "topic_olcum": "trafik.olcum",
+  "sumo_ayar": "sumo/izmit.sumocfg",
+  "planlar": "sumo/veri/planlar.json",
+  "talep": "sumo/veri/talep.json",
+  "bitis_saniye": 2700,
+  "hiz_carpani": 5,
+  "rapor_araligi_saniye": 60,
+  "yaklasimlar": {
+    "K1": {"227656401#0": "bati", "227656439#1": "dogu", "496684848#1": "alemdar"},
+    "K2": {"1436504662#0": "bati", "227656432#1": "dogu", "1050421450#0": "leyla_atakan"},
+    "K3": {"227656401#11": "bati", "227656433#0": "bati_rampa", "114331705#0": "dogu", "193784541#0": "adliye"}
+  }
+}
