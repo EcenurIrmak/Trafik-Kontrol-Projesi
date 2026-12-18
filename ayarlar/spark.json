@@ -9,7 +9,7 @@
   "tetikleme_araligi": "1 second",
   "checkpoint": "/tmp/spark-checkpoint",
   "olcut": "ort_kuyruk",
-  "esikler": {"orta": 5, "yuksek": 12},
+  "esikler": {"orta": 6, "yuksek": 9},
   "ana_yonler": {
     "K1": ["bati", "dogu"],
     "K2": ["bati", "dogu"],
