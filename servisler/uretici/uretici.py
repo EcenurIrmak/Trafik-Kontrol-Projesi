@@ -64,11 +64,13 @@ class Kavsak:
 
     def olc(self):
         araclar_yon = {yon: set() for yon in self.seritler.values()}
-        kuyruk, doluluk = 0, []
+        kuyruk_yon = {yon: 0 for yon in self.seritler.values()}
+        doluluk = []
         for serit, yon in self.seritler.items():
             araclar_yon[yon].update(traci.lane.getLastStepVehicleIDs(serit))
-            kuyruk += traci.lane.getLastStepHaltingNumber(serit)
+            kuyruk_yon[yon] += traci.lane.getLastStepHaltingNumber(serit)
             doluluk.append(traci.lane.getLastStepOccupancy(serit))
+        kuyruk = sum(kuyruk_yon.values())
 
         tum_araclar = set().union(*araclar_yon.values())
         hizlar, beklemeler, yeni_durus, duran = [], [], 0, 0
@@ -96,6 +98,7 @@ class Kavsak:
             "faz": traci.trafficlight.getPhase(self.isik),
             "arac_sayisi": len(tum_araclar),
             "kuyruk": kuyruk,
+            "kuyruk_yon": kuyruk_yon,
             "duran_arac": duran,
             "ort_bekleme": ort(beklemeler),
             "ort_hiz": ort(hizlar),
