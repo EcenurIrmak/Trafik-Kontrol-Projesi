@@ -130,6 +130,19 @@ services:
       - 1g
       - /app/kod/spark_isleme.py
 
+  # Eşik tabanlı karar servisi: trafik.gosterge -> sinyal.komut
+  # Kod değişince: docker compose up -d --build karar
+  karar:
+    build: ./servisler/karar
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+    restart: on-failure
+    environment:
+      AYAR_DOSYASI: /app/ayarlar/karar.json
+    volumes:
+      - ./ayarlar:/app/ayarlar:ro
+
 volumes:
   clickhouse-data:
   grafana-data:
