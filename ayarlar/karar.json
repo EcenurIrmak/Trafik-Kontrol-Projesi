@@ -1,0 +1,10 @@
+{
+  "aciklama": "Eşik tabanlı karar servisinin ayarları.",
+  "kafka_adresi": "kafka:9092",
+  "topic_gosterge": "trafik.gosterge",
+  "topic_komut": "sinyal.komut",
+  "esik_pencere": 20,
+  "min_kontrol_araligi_saniye": 120,
+  "baslangic_plani": "sabit",
+  "yogun_planlar": ["ana_yogun", "yan_yogun"]
+}
