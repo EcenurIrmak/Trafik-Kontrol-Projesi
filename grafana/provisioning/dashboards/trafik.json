@@ -1,0 +1,980 @@
+{
+  "uid": "trafik-kontrol",
+  "title": "Adaptif Trafik Sinyal Kontrolü",
+  "timezone": "utc",
+  "editable": true,
+  "refresh": "5s",
+  "schemaVersion": 39,
+  "tags": [
+    "trafik"
+  ],
+  "time": {
+    "from": "1970-01-01T00:00:00.000Z",
+    "to": "1970-01-01T00:46:00.000Z"
+  },
+  "timepicker": {
+    "refresh_intervals": [
+      "5s",
+      "10s",
+      "30s",
+      "1m"
+    ]
+  },
+  "description": "Zaman ekseni simülasyon süresidir: 00:15 = 900. saniye (S2 başlangıcı), 00:30 = 1800. saniye (S3 başlangıcı).",
+  "templating": {
+    "list": [
+      {
+        "name": "deney",
+        "label": "Deney",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-clickhouse-datasource",
+          "uid": "clickhouse"
+        },
+        "query": "SELECT deney_id FROM trafik.olcum GROUP BY deney_id ORDER BY max(kayit_zamani) DESC LIMIT 30",
+        "definition": "SELECT deney_id FROM trafik.olcum GROUP BY deney_id ORDER BY max(kayit_zamani) DESC LIMIT 30",
+        "refresh": 2,
+        "sort": 0,
+        "includeAll": false,
+        "multi": false,
+        "current": {}
+      }
+    ]
+  },
+  "annotations": {
+    "list": []
+  },
+  "panels": [
+    {
+      "id": 100,
+      "type": "row",
+      "title": "Canlı izleme (seçili deney)",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Aktif senaryo",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 1,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "rawSql": "SELECT argMax(senaryo, sim_saniye) AS senaryo FROM trafik.olcum WHERE deney_id = '${deney}'",
+          "queryType": "table",
+          "format": 1
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "textMode": "value",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center"
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Kontrol yöntemi",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 1,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "rawSql": "SELECT any(kontrol) AS kontrol FROM trafik.olcum WHERE deney_id = '${deney}'",
+          "queryType": "table",
+          "format": 1
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "textMode": "value",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center"
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Simülasyon saniyesi",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "gridPos": {
+        "x": 10,
+        "y": 1,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "rawSql": "SELECT max(sim_saniye) AS saniye FROM trafik.olcum WHERE deney_id = '${deney}'",
+          "queryType": "table",
+          "format": 1
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Uçtan uca gecikme (ort.)",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "gridPos": {
+        "x": 14,
+        "y": 1,
+        "w": 5,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "rawSql": "SELECT round(avg(gecikme_ms)) AS gecikme FROM trafik.uygulama WHERE deney_id = '${deney}'",
+          "queryType": "table",
+          "format": 1
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "İşlenen kayıt / saniye",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "gridPos": {
+        "x": 19,
+        "y": 1,
+        "w": 5,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "rawSql": "SELECT round(count() / greatest(1, dateDiff('second', min(kayit_zamani), max(kayit_zamani))), 1) AS hiz FROM trafik.olcum WHERE deney_id = '${deney}'",
+          "queryType": "table",
+          "format": 1
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 6,
+      "type": "table",
+      "title": "Kavşakların anlık durumu",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 10,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "rawSql": "SELECT kavsak AS `Kavşak`, argMax(plan, pencere_bit) AS `Plan`, argMax(duzey, pencere_bit) AS `Düzey`, round(argMax(ort_kuyruk, pencere_bit), 1) AS `Kuyruk`, round(argMax(ort_bekleme, pencere_bit), 1) AS `Bekleme (sn)`, round(argMax(ort_hiz, pencere_bit) * 3.6, 1) AS `Hız (km/sa)`, argMax(ust_uste_yuksek, pencere_bit) AS `Üst üste yüksek` FROM trafik.gosterge WHERE deney_id = '${deney}' GROUP BY kavsak ORDER BY kavsak",
+          "queryType": "table",
+          "format": 1
+        }
+      ],
+      "options": {},
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Düzey"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "dusuk": {
+                        "color": "green",
+                        "text": "düşük"
+                      },
+                      "orta": {
+                        "color": "yellow",
+                        "text": "orta"
+                      },
+                      "yuksek": {
+                        "color": "red",
+                        "text": "yüksek"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Plan"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "sabit": {
+                        "color": "blue",
+                        "text": "sabit"
+                      },
+                      "ana_yogun": {
+                        "color": "orange",
+                        "text": "ana_yogun"
+                      },
+                      "yan_yogun": {
+                        "color": "purple",
+                        "text": "yan_yogun"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 7,
+      "type": "state-timeline",
+      "title": "Seçili sinyal planı (zaman çizelgesi)",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "gridPos": {
+        "x": 10,
+        "y": 5,
+        "w": 14,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "rawSql": "SELECT toDateTime(intDiv(toUInt32(sim_saniye), 5) * 5, 'UTC') AS time, anyIf(plan, kavsak = 'K1') AS K1, anyIf(plan, kavsak = 'K2') AS K2, anyIf(plan, kavsak = 'K3') AS K3 FROM trafik.olcum WHERE deney_id = '${deney}' GROUP BY time ORDER BY time",
+          "queryType": "table",
+          "format": 1
+        }
+      ],
+      "options": {
+        "showValue": "never",
+        "mergeValues": true,
+        "rowHeight": 0.8,
+        "legend": {
+          "showLegend": true
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "sabit": {
+                  "color": "blue",
+                  "text": "sabit"
+                },
+                "ana_yogun": {
+                  "color": "orange",
+                  "text": "ana_yogun"
+                },
+                "yan_yogun": {
+                  "color": "purple",
+                  "text": "yan_yogun"
+                }
+              }
+            }
+          ],
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Ortalama kuyruk (90 sn pencere, araç)",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "rawSql": "SELECT toDateTime(toUInt32(son_sim_saniye), 'UTC') AS time, round(avgIf(ort_kuyruk, kavsak = 'K1'), 2) AS K1, round(avgIf(ort_kuyruk, kavsak = 'K2'), 2) AS K2, round(avgIf(ort_kuyruk, kavsak = 'K3'), 2) AS K3 FROM trafik.gosterge WHERE deney_id = '${deney}'  GROUP BY time ORDER BY time",
+          "queryType": "table",
+          "format": 1
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 5,
+            "showPoints": "never",
+            "spanNulls": true,
+            "thresholdsStyle": {
+              "mode": "line+area"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "transparent",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 6
+              },
+              {
+                "color": "red",
+                "value": 9
+              }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Ortalama bekleme süresi",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 12,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "rawSql": "SELECT toDateTime(toUInt32(son_sim_saniye), 'UTC') AS time, round(avgIf(ort_bekleme, kavsak = 'K1'), 2) AS K1, round(avgIf(ort_bekleme, kavsak = 'K2'), 2) AS K2, round(avgIf(ort_bekleme, kavsak = 'K3'), 2) AS K3 FROM trafik.gosterge WHERE deney_id = '${deney}'  GROUP BY time ORDER BY time",
+          "queryType": "table",
+          "format": 1
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 5,
+            "showPoints": "never",
+            "spanNulls": true
+          },
+          "unit": "s"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Ortalama hız",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 20,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "rawSql": "SELECT toDateTime(toUInt32(son_sim_saniye), 'UTC') AS time, round(avgIf(ort_hiz * 3.6, kavsak = 'K1'), 2) AS K1, round(avgIf(ort_hiz * 3.6, kavsak = 'K2'), 2) AS K2, round(avgIf(ort_hiz * 3.6, kavsak = 'K3'), 2) AS K3 FROM trafik.gosterge WHERE deney_id = '${deney}'  GROUP BY time ORDER BY time",
+          "queryType": "table",
+          "format": 1
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 5,
+            "showPoints": "never",
+            "spanNulls": true
+          },
+          "unit": "velocitykmh"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "Geçen araç (90 sn pencerede)",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 20,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "rawSql": "SELECT toDateTime(toUInt32(son_sim_saniye), 'UTC') AS time, round(avgIf(gecen_arac, kavsak = 'K1'), 2) AS K1, round(avgIf(gecen_arac, kavsak = 'K2'), 2) AS K2, round(avgIf(gecen_arac, kavsak = 'K3'), 2) AS K3 FROM trafik.gosterge WHERE deney_id = '${deney}'  GROUP BY time ORDER BY time",
+          "queryType": "table",
+          "format": 1
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 5,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 12,
+      "type": "table",
+      "title": "Kontrol değişiklikleri",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 28,
+        "w": 24,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "rawSql": "SELECT son_sim_saniye AS `Sim. saniye`, kavsak AS `Kavşak`, eski_plan AS `Eski plan`, yeni_plan AS `Yeni plan`, neden AS `Neden` FROM trafik.komut WHERE deney_id = '${deney}' ORDER BY karar_ms",
+          "queryType": "table",
+          "format": 1
+        }
+      ],
+      "options": {},
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      }
+    },
+    {
+      "id": 101,
+      "type": "row",
+      "title": "Deney karşılaştırması (sabit / adaptif, tüm deneyler)",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 35,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 13,
+      "type": "barchart",
+      "title": "Ortalama bekleme süresi (sn/araç)",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 36,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "rawSql": "SELECT senaryo AS Senaryo, round(avgIf(ort_bekleme_s, kontrol = 'sabit'), 2) AS sabit, round(avgIf(ort_bekleme_s, kontrol = 'adaptif'), 2) AS adaptif FROM trafik.deney_sonuc GROUP BY senaryo ORDER BY senaryo",
+          "queryType": "table",
+          "format": 1
+        }
+      ],
+      "options": {
+        "xField": "Senaryo",
+        "showValue": "auto",
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "groupWidth": 0.7,
+        "barWidth": 0.9
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "sabit"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "adaptif"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 14,
+      "type": "barchart",
+      "title": "Ortalama seyahat süresi (sn)",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 36,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "rawSql": "SELECT senaryo AS Senaryo, round(avgIf(ort_seyahat_s, kontrol = 'sabit'), 2) AS sabit, round(avgIf(ort_seyahat_s, kontrol = 'adaptif'), 2) AS adaptif FROM trafik.deney_sonuc GROUP BY senaryo ORDER BY senaryo",
+          "queryType": "table",
+          "format": 1
+        }
+      ],
+      "options": {
+        "xField": "Senaryo",
+        "showValue": "auto",
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "groupWidth": 0.7,
+        "barWidth": 0.9
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "sabit"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "adaptif"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 15,
+      "type": "barchart",
+      "title": "Ortalama kuyruk (araç)",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 36,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "rawSql": "SELECT senaryo AS Senaryo, round(avgIf(ort_kuyruk, kontrol = 'sabit'), 2) AS sabit, round(avgIf(ort_kuyruk, kontrol = 'adaptif'), 2) AS adaptif FROM trafik.deney_sonuc GROUP BY senaryo ORDER BY senaryo",
+          "queryType": "table",
+          "format": 1
+        }
+      ],
+      "options": {
+        "xField": "Senaryo",
+        "showValue": "auto",
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "groupWidth": 0.7,
+        "barWidth": 0.9
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "sabit"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "adaptif"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 16,
+      "type": "table",
+      "title": "Yüzde değişim (adaptif - sabit) / sabit, 3 tohum ortalaması",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 44,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "rawSql": "SELECT senaryo AS `Senaryo`, round((avgIf(ort_bekleme_s, kontrol='adaptif') - avgIf(ort_bekleme_s, kontrol='sabit')) / nullIf(avgIf(ort_bekleme_s, kontrol='sabit'), 0) * 100, 1) AS `Bekleme %`, round((avgIf(ort_seyahat_s, kontrol='adaptif') - avgIf(ort_seyahat_s, kontrol='sabit')) / nullIf(avgIf(ort_seyahat_s, kontrol='sabit'), 0) * 100, 1) AS `Seyahat süresi %`, round((avgIf(ort_kuyruk, kontrol='adaptif') - avgIf(ort_kuyruk, kontrol='sabit')) / nullIf(avgIf(ort_kuyruk, kontrol='sabit'), 0) * 100, 1) AS `Kuyruk %`, round((avgIf(ort_durus, kontrol='adaptif') - avgIf(ort_durus, kontrol='sabit')) / nullIf(avgIf(ort_durus, kontrol='sabit'), 0) * 100, 1) AS `Duruş %`, round((avgIf(ort_hiz_kmsa, kontrol='adaptif') - avgIf(ort_hiz_kmsa, kontrol='sabit')) / nullIf(avgIf(ort_hiz_kmsa, kontrol='sabit'), 0) * 100, 1) AS `Hız %`, round((avgIf(throughput_saat, kontrol='adaptif') - avgIf(throughput_saat, kontrol='sabit')) / nullIf(avgIf(throughput_saat, kontrol='sabit'), 0) * 100, 1) AS `Throughput %`, round((avgIf(co2_kg, kontrol='adaptif') - avgIf(co2_kg, kontrol='sabit')) / nullIf(avgIf(co2_kg, kontrol='sabit'), 0) * 100, 1) AS `CO2 %` FROM trafik.deney_sonuc GROUP BY senaryo ORDER BY senaryo",
+          "queryType": "table",
+          "format": 1
+        }
+      ],
+      "options": {},
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 1
+        },
+        "overrides": []
+      }
+    }
+  ]
+}

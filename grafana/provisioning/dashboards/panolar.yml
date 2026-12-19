@@ -1,0 +1,9 @@
+# Grafana açılırken bu klasördeki pano (dashboard) dosyalarını yükler
+apiVersion: 1
+providers:
+  - name: trafik
+    folder: Trafik
+    type: file
+    allowUiUpdates: true
+    options:
+      path: /etc/grafana/provisioning/dashboards
