@@ -80,6 +80,8 @@ CREATE TABLE IF NOT EXISTS trafik.gosterge
     ort_hiz          Float32,
     ort_doluluk      Float32,
     gecen_arac       UInt32,
+    gecen_ana        UInt32,
+    gecen_yan        UInt32,
     durus_sayisi     UInt32,
     duzey            LowCardinality(String),
     baskin_yon       LowCardinality(String),
@@ -99,7 +101,7 @@ CREATE TABLE IF NOT EXISTS trafik.gosterge_kuyruk
     pencere_bas String, pencere_bit String, son_sim_saniye Float64, kayit_sayisi UInt32,
     ort_kuyruk Float32, max_kuyruk UInt16, ort_kuyruk_ana Float32, ort_kuyruk_yan Float32,
     ort_bekleme Float32, ort_hiz Float32, ort_doluluk Float32, gecen_arac UInt32,
-    durus_sayisi UInt32, duzey String, baskin_yon String, ust_uste_yuksek UInt16,
+    gecen_ana UInt32, gecen_yan UInt32, durus_sayisi UInt32, duzey String, baskin_yon String, ust_uste_yuksek UInt16,
     ust_uste_dusuk UInt16, oneri_plan String, son_uretim_ms Int64, spark_ms Int64
 )
 ENGINE = Kafka
@@ -114,7 +116,8 @@ SELECT deney_id, kontrol, tohum, kavsak, senaryo, plan,
        parseDateTime64BestEffort(pencere_bas, 3) AS pencere_bas,
        parseDateTime64BestEffort(pencere_bit, 3) AS pencere_bit,
        son_sim_saniye, kayit_sayisi, ort_kuyruk, max_kuyruk, ort_kuyruk_ana, ort_kuyruk_yan,
-       ort_bekleme, ort_hiz, ort_doluluk, gecen_arac, durus_sayisi, duzey, baskin_yon,
+       ort_bekleme, ort_hiz, ort_doluluk, gecen_arac, gecen_ana, gecen_yan, durus_sayisi,
+       duzey, baskin_yon,
        ust_uste_yuksek, ust_uste_dusuk, oneri_plan, son_uretim_ms, spark_ms,
        now64(3) AS kayit_zamani
 FROM trafik.gosterge_kuyruk;

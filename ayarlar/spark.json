@@ -1,5 +1,5 @@
 {
-  "aciklama": "Spark pencere analizinin ayarları. Eşikler ilk deneyden sonra ClickHouse verisine bakılarak ayarlanacak.",
+  "aciklama": "Spark pencere analizinin ayarları. Eşikler (araç cinsinden ortalama kuyruk) ilk deneme çalıştırmasındaki S1 ve S2 değerlerine göre seçildi.",
   "kafka_adresi": "kafka:9092",
   "topic_olcum": "trafik.olcum",
   "topic_gosterge": "trafik.gosterge",

@@ -2,7 +2,7 @@
 
 1. Kafka'daki "trafik.olcum" topic'ini okur (SUMO üreticisinin ölçümleri).
 2. Her kavşak için kayan pencerelerde ortalama kuyruk, bekleme, hız, doluluk,
-   geçen araç ve duruş sayısını hesaplar.
+   geçen araç (toplam ve ana/yan yön ayrı) ve duruş sayısını hesaplar.
 3. Her pencereye düşük / orta / yüksek düzey verir.
 4. Yüksek (veya düşük) düzeyin kaç pencere ÜST ÜSTE sürdüğünü sayar.
    Anlık bir artış sayacı 1 yapar; plan değişikliği için sayacın
@@ -46,19 +46,20 @@ OLCUM_SEMASI = T.StructType([
     T.StructField("yeni_durus", T.IntegerType()),
     T.StructField("gecen_arac", T.IntegerType()),
     T.StructField("kuyruk_yon", T.MapType(T.StringType(), T.IntegerType())),
+    T.StructField("gecen_yon", T.MapType(T.StringType(), T.IntegerType())),
     T.StructField("uretim_ms", T.LongType()),
 ])
 
 
-def ana_yon_kuyrugu():
-    """Her kavşağın ana yönlerindeki (yan yol boyunca) kuyruk toplamı.
+def ana_yon_toplami(alan):
+    """Her kavşağın ana yönlerindeki (yan yol boyunca) toplam: kuyruk_yon veya gecen_yon.
 
     Örnek çıktı: CASE WHEN kavsak='K1' THEN coalesce(kuyruk_yon['bati'],0)+... END
     Ana yönler ayar dosyasından gelir, koda gömülü değildir.
     """
     parcalar = []
     for kavsak, yonler in AYAR["ana_yonler"].items():
-        toplam = " + ".join(f"coalesce(kuyruk_yon['{y}'], 0)" for y in yonler)
+        toplam = " + ".join(f"coalesce({alan}['{y}'], 0)" for y in yonler)
         parcalar.append(f"WHEN kavsak = '{kavsak}' THEN {toplam}")
     return F.expr("CASE " + " ".join(parcalar) + " ELSE 0 END")
 
@@ -74,8 +75,10 @@ ham = (spark.readStream.format("kafka")
 olcum = (ham.select(F.from_json(F.col("value").cast("string"), OLCUM_SEMASI).alias("m"))
          .select("m.*")
          .withColumn("olay", F.to_timestamp("olay_zamani"))
-         .withColumn("kuyruk_ana", ana_yon_kuyrugu())
-         .withColumn("kuyruk_yan", F.col("kuyruk") - F.col("kuyruk_ana")))
+         .withColumn("kuyruk_ana", ana_yon_toplami("kuyruk_yon"))
+         .withColumn("kuyruk_yan", F.col("kuyruk") - F.col("kuyruk_ana"))
+         .withColumn("gecen_ana", ana_yon_toplami("gecen_yon"))
+         .withColumn("gecen_yan", F.col("gecen_arac") - F.col("gecen_ana")))
 
 # 2) Kayan pencerelerde göstergeleri hesapla
 pencereler = (olcum
@@ -97,6 +100,8 @@ pencereler = (olcum
                    F.avg(F.when(F.col("arac_sayisi") > 0, F.col("ort_hiz"))).alias("ort_hiz"),
                    F.avg("doluluk").alias("ort_doluluk"),
                    F.sum("gecen_arac").alias("gecen_arac"),
+                   F.sum("gecen_ana").alias("gecen_ana"),
+                   F.sum("gecen_yan").alias("gecen_yan"),
                    F.sum("yeni_durus").alias("durus_sayisi"),
                    F.max("uretim_ms").alias("son_uretim_ms")))
 
@@ -143,7 +148,8 @@ def toplu_isle(batch_df, batch_id):
             "ort_kuyruk_yan": yuvarla(r["ort_kuyruk_yan"]),
             "ort_bekleme": yuvarla(r["ort_bekleme"]), "ort_hiz": yuvarla(r["ort_hiz"]),
             "ort_doluluk": yuvarla(r["ort_doluluk"]),
-            "gecen_arac": r["gecen_arac"], "durus_sayisi": r["durus_sayisi"],
+            "gecen_arac": r["gecen_arac"], "gecen_ana": r["gecen_ana"], "gecen_yan": r["gecen_yan"],
+            "durus_sayisi": r["durus_sayisi"],
             "duzey": duzey, "baskin_yon": baskin,
             "ust_uste_yuksek": sayac["yuksek"], "ust_uste_dusuk": sayac["dusuk"],
             "oneri_plan": oneri,
