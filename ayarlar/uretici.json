@@ -2,6 +2,8 @@
   "aciklama": "SUMO'dan Kafka'ya veri gönderen servisin ayarları. Kod içinde sabit değer yok, hepsi burada.",
   "kafka_adresi": "localhost:29092",
   "topic_olcum": "trafik.olcum",
+  "topic_komut": "sinyal.komut",
+  "topic_uygulama": "sinyal.uygulama",
   "sumo_ayar": "sumo/izmit.sumocfg",
   "planlar": "sumo/veri/planlar.json",
   "talep": "sumo/veri/talep.json",
