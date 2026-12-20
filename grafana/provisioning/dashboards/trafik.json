@@ -69,7 +69,7 @@
       "gridPos": {
         "x": 0,
         "y": 1,
-        "w": 6,
+        "w": 5,
         "h": 4
       },
       "targets": [
@@ -112,9 +112,9 @@
         "uid": "clickhouse"
       },
       "gridPos": {
-        "x": 6,
+        "x": 5,
         "y": 1,
-        "w": 4,
+        "w": 3,
         "h": 4
       },
       "targets": [
@@ -157,7 +157,7 @@
         "uid": "clickhouse"
       },
       "gridPos": {
-        "x": 10,
+        "x": 8,
         "y": 1,
         "w": 4,
         "h": 4
@@ -204,9 +204,9 @@
         "uid": "clickhouse"
       },
       "gridPos": {
-        "x": 14,
+        "x": 12,
         "y": 1,
-        "w": 5,
+        "w": 4,
         "h": 4
       },
       "targets": [
@@ -251,9 +251,9 @@
         "uid": "clickhouse"
       },
       "gridPos": {
-        "x": 19,
+        "x": 16,
         "y": 1,
-        "w": 5,
+        "w": 4,
         "h": 4
       },
       "targets": [
@@ -288,6 +288,55 @@
         },
         "overrides": []
       }
+    },
+    {
+      "id": 17,
+      "type": "stat",
+      "title": "Veri sürekliliği (kayıp kayıt)",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "gridPos": {
+        "x": 20,
+        "y": 1,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "rawSql": "SELECT round(greatest(0, 100 * (1 - count() / ((max(sim_saniye) - min(sim_saniye) + 1) * uniqExact(kavsak)))), 2) AS kayip FROM trafik.olcum WHERE deney_id = '${deney}'",
+          "queryType": "table",
+          "format": 1
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "description": "Her kavşak için her simülasyon saniyesinin bir ölçümü olmalı. 0 % = akışta kopukluk yok."
     },
     {
       "id": 6,
@@ -674,6 +723,83 @@
       }
     },
     {
+      "id": 18,
+      "type": "table",
+      "title": "Yön bazında geçen araç sayısı (kavşak / yön)",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "description": "Üreticinin her saniye ölçtüğü, ışığın her giriş yönünden kavşağa giren araç sayısı.",
+      "gridPos": {
+        "x": 0,
+        "y": 28,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "queryType": "table",
+          "format": 1,
+          "rawSql": "SELECT kavsak AS `Kavşak`, yon AS `Yön`, sumIf(n, sim_saniye > (SELECT max(sim_saniye) FROM trafik.olcum WHERE deney_id = '${deney}') - 90) AS `Son 90 sn`, sum(n) AS `Deney boyunca` FROM trafik.olcum ARRAY JOIN mapKeys(gecen_yon) AS yon, mapValues(gecen_yon) AS n WHERE deney_id = '${deney}' GROUP BY kavsak, yon ORDER BY kavsak, yon"
+        }
+      ],
+      "options": {},
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      }
+    },
+    {
+      "id": 19,
+      "type": "timeseries",
+      "title": "Geçen araç: ana / yan yön (90 sn pencere, 3 kavşak toplamı)",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 28,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "queryType": "table",
+          "format": 1,
+          "rawSql": "SELECT toDateTime(toUInt32(son_sim_saniye), 'UTC') AS time, sum(gecen_ana) AS `Ana yön (yan yol boyunca)`, sum(gecen_yan) AS `Yan yön (bağlanan caddeler)` FROM trafik.gosterge WHERE deney_id = '${deney}' GROUP BY time ORDER BY time"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none"
+        },
+        "overrides": []
+      }
+    },
+    {
       "id": 12,
       "type": "table",
       "title": "Kontrol değişiklikleri",
@@ -683,7 +809,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 28,
+        "y": 37,
         "w": 24,
         "h": 7
       },
@@ -713,7 +839,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 35,
+        "y": 44,
         "w": 24,
         "h": 1
       },
@@ -729,7 +855,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 36,
+        "y": 45,
         "w": 8,
         "h": 8
       },
@@ -803,7 +929,7 @@
       },
       "gridPos": {
         "x": 8,
-        "y": 36,
+        "y": 45,
         "w": 8,
         "h": 8
       },
@@ -877,7 +1003,7 @@
       },
       "gridPos": {
         "x": 16,
-        "y": 36,
+        "y": 45,
         "w": 8,
         "h": 8
       },
@@ -951,7 +1077,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 44,
+        "y": 53,
         "w": 24,
         "h": 8
       },
@@ -963,7 +1089,7 @@
             "uid": "clickhouse"
           },
           "editorType": "sql",
-          "rawSql": "SELECT senaryo AS `Senaryo`, round((avgIf(ort_bekleme_s, kontrol='adaptif') - avgIf(ort_bekleme_s, kontrol='sabit')) / nullIf(avgIf(ort_bekleme_s, kontrol='sabit'), 0) * 100, 1) AS `Bekleme %`, round((avgIf(ort_seyahat_s, kontrol='adaptif') - avgIf(ort_seyahat_s, kontrol='sabit')) / nullIf(avgIf(ort_seyahat_s, kontrol='sabit'), 0) * 100, 1) AS `Seyahat süresi %`, round((avgIf(ort_kuyruk, kontrol='adaptif') - avgIf(ort_kuyruk, kontrol='sabit')) / nullIf(avgIf(ort_kuyruk, kontrol='sabit'), 0) * 100, 1) AS `Kuyruk %`, round((avgIf(ort_durus, kontrol='adaptif') - avgIf(ort_durus, kontrol='sabit')) / nullIf(avgIf(ort_durus, kontrol='sabit'), 0) * 100, 1) AS `Duruş %`, round((avgIf(ort_hiz_kmsa, kontrol='adaptif') - avgIf(ort_hiz_kmsa, kontrol='sabit')) / nullIf(avgIf(ort_hiz_kmsa, kontrol='sabit'), 0) * 100, 1) AS `Hız %`, round((avgIf(throughput_saat, kontrol='adaptif') - avgIf(throughput_saat, kontrol='sabit')) / nullIf(avgIf(throughput_saat, kontrol='sabit'), 0) * 100, 1) AS `Throughput %`, round((avgIf(co2_kg * 1000 / greatest(arac_sayisi, 1), kontrol='adaptif') - avgIf(co2_kg * 1000 / greatest(arac_sayisi, 1), kontrol='sabit')) / nullIf(avgIf(co2_kg * 1000 / greatest(arac_sayisi, 1), kontrol='sabit'), 0) * 100, 1) AS `CO2 / araç %` FROM trafik.deney_sonuc WHERE deney_id IN (SELECT argMax(deney_id, kayit_zamani) FROM trafik.deney_sonuc GROUP BY kontrol, tohum) GROUP BY senaryo ORDER BY senaryo",
+          "rawSql": "SELECT senaryo AS `Senaryo`, round((avgIf(ort_bekleme_s, kontrol='adaptif') - avgIf(ort_bekleme_s, kontrol='sabit')) / nullIf(avgIf(ort_bekleme_s, kontrol='sabit'), 0) * 100, 1) AS `Bekleme %`, round((avgIf(ort_giris_gecikme_s, kontrol='adaptif') - avgIf(ort_giris_gecikme_s, kontrol='sabit')) / nullIf(avgIf(ort_giris_gecikme_s, kontrol='sabit'), 0) * 100, 1) AS `Giriş gecikmesi %`, round((avgIf(ort_seyahat_s, kontrol='adaptif') - avgIf(ort_seyahat_s, kontrol='sabit')) / nullIf(avgIf(ort_seyahat_s, kontrol='sabit'), 0) * 100, 1) AS `Seyahat süresi %`, round((avgIf(ort_kuyruk, kontrol='adaptif') - avgIf(ort_kuyruk, kontrol='sabit')) / nullIf(avgIf(ort_kuyruk, kontrol='sabit'), 0) * 100, 1) AS `Kuyruk %`, round((avgIf(ort_durus, kontrol='adaptif') - avgIf(ort_durus, kontrol='sabit')) / nullIf(avgIf(ort_durus, kontrol='sabit'), 0) * 100, 1) AS `Duruş %`, round((avgIf(ort_hiz_kmsa, kontrol='adaptif') - avgIf(ort_hiz_kmsa, kontrol='sabit')) / nullIf(avgIf(ort_hiz_kmsa, kontrol='sabit'), 0) * 100, 1) AS `Hız %`, round((avgIf(throughput_saat, kontrol='adaptif') - avgIf(throughput_saat, kontrol='sabit')) / nullIf(avgIf(throughput_saat, kontrol='sabit'), 0) * 100, 1) AS `Throughput %`, round((avgIf(co2_kg * 1000 / greatest(arac_sayisi, 1), kontrol='adaptif') - avgIf(co2_kg * 1000 / greatest(arac_sayisi, 1), kontrol='sabit')) / nullIf(avgIf(co2_kg * 1000 / greatest(arac_sayisi, 1), kontrol='sabit'), 0) * 100, 1) AS `CO2 / araç %` FROM trafik.deney_sonuc WHERE deney_id IN (SELECT argMax(deney_id, kayit_zamani) FROM trafik.deney_sonuc GROUP BY kontrol, tohum) GROUP BY senaryo ORDER BY senaryo",
           "queryType": "table",
           "format": 1
         }
