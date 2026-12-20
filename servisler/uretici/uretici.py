@@ -41,6 +41,8 @@ def argumanlar():
     p.add_argument("--kontrol", choices=["sabit", "adaptif"], default="sabit",
                    help="sabit: plan hiç değişmez, adaptif: karar servisinin komutları uygulanır")
     p.add_argument("--hiz", type=float, help="kaç kat hızlı (0 = bekleme yok, en hızlı)")
+    p.add_argument("--deney-id", help="deney kimliği (verilmezse otomatik oluşturulur)")
+    p.add_argument("--tripinfo", help="araç bazlı SUMO sonuç dosyası (deney karşılaştırması için)")
     return p.parse_args()
 
 
@@ -159,12 +161,17 @@ def main():
     )
 
     program = "sumo-gui" if arg.gui else "sumo"
-    traci.start([program, "-c", str(PROJE / ayar["sumo_ayar"]), "--seed", str(arg.tohum),
-                 "--start", "--quit-on-end"])
+    sumo_komutu = [program, "-c", str(PROJE / ayar["sumo_ayar"]), "--seed", str(arg.tohum),
+                   "--start", "--quit-on-end"]
+    if arg.tripinfo:
+        # Her aracın seyahat süresi, bekleme, duruş ve CO2 emisyonu bu dosyaya yazılır
+        Path(arg.tripinfo).parent.mkdir(parents=True, exist_ok=True)
+        sumo_komutu += ["--tripinfo-output", arg.tripinfo, "--device.emissions.probability", "1"]
+    traci.start(sumo_komutu)
 
     kavsaklar = [Kavsak(ad, k["isik"], ayar["yaklasimlar"].get(ad, {}), ayar["ek_yollar"].get(ad, {}))
                  for ad, k in planlar["kavsaklar"].items()]
-    deney_id = f'{arg.kontrol}_t{arg.tohum}_{datetime.now():%Y%m%d_%H%M%S}'
+    deney_id = arg.deney_id or f'{arg.kontrol}_t{arg.tohum}_{datetime.now():%Y%m%d_%H%M%S}'
     isikler = {ad: k["isik"] for ad, k in planlar["kavsaklar"].items()}
 
     # Adaptif modda karar servisinin komutlarını dinle
