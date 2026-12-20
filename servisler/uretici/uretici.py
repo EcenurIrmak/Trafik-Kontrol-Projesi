@@ -23,7 +23,7 @@ if "SUMO_HOME" not in os.environ:
 sys.path.append(os.path.join(os.environ["SUMO_HOME"], "tools"))
 import traci  # noqa: E402
 
-from kafka import KafkaProducer  # noqa: E402
+from kafka import KafkaConsumer, KafkaProducer  # noqa: E402
 
 PROJE = Path(__file__).resolve().parents[2]
 DURMA_HIZI = 0.1  # m/s; bunun altındaki araç "duruyor" sayılır
@@ -39,7 +39,7 @@ def argumanlar():
     p.add_argument("--gui", action="store_true", help="SUMO'yu ekranlı açar (sunum için)")
     p.add_argument("--tohum", type=int, default=1, help="rastgele tohum (deney tekrarı için)")
     p.add_argument("--kontrol", choices=["sabit", "adaptif"], default="sabit",
-                   help="kontrol yöntemi (adaptif kısım Parça 6'da eklenecek)")
+                   help="sabit: plan hiç değişmez, adaptif: karar servisinin komutları uygulanır")
     p.add_argument("--hiz", type=float, help="kaç kat hızlı (0 = bekleme yok, en hızlı)")
     return p.parse_args()
 
@@ -109,6 +109,34 @@ class Kavsak:
         }
 
 
+def komutlari_uygula(tuketici, producer, ayar, deney_id, isikler, saniye):
+    """Karar servisinden gelen komutları SUMO'daki ışıklara uygular.
+
+    Her uygulama "sinyal.uygulama" topic'ine yazılır. gecikme_ms: kararın
+    dayandığı son ölçümün üretilmesinden ışığın değiştiği ana kadar geçen süre
+    (uçtan uca gecikme: SUMO -> Kafka -> Spark -> karar -> Kafka -> SUMO).
+    """
+    for mesajlar in tuketici.poll(timeout_ms=0).values():
+        for m in mesajlar:
+            komut = m.value
+            if komut.get("deney_id") != deney_id:
+                continue  # başka bir deneyin komutu
+            try:
+                traci.trafficlight.setProgram(isikler[komut["kavsak"]], komut["yeni_plan"])
+            except (KeyError, traci.TraCIException) as hata:
+                print(f"Komut uygulanamadı: {komut} ({hata})")
+                continue
+            simdi = int(time.time() * 1000)
+            producer.send(ayar["topic_uygulama"], key=komut["kavsak"], value={
+                "deney_id": deney_id, "kavsak": komut["kavsak"], "plan": komut["yeni_plan"],
+                "sim_saniye": saniye, "son_uretim_ms": komut["son_uretim_ms"],
+                "spark_ms": komut["spark_ms"], "karar_ms": komut["karar_ms"],
+                "uygulama_ms": simdi, "gecikme_ms": simdi - komut["son_uretim_ms"],
+            })
+            print(f'UYGULANDI {komut["kavsak"]} t={saniye:.0f}: {komut["eski_plan"]} -> '
+                  f'{komut["yeni_plan"]}  gecikme={simdi - komut["son_uretim_ms"]} ms')
+
+
 def senaryo_adi(dilimler, saniye):
     for d in dilimler:
         if d["bas"] <= saniye < d["son"]:
@@ -137,6 +165,19 @@ def main():
     kavsaklar = [Kavsak(ad, k["isik"], ayar["yaklasimlar"].get(ad, {}), ayar["ek_yollar"].get(ad, {}))
                  for ad, k in planlar["kavsaklar"].items()]
     deney_id = f'{arg.kontrol}_t{arg.tohum}_{datetime.now():%Y%m%d_%H%M%S}'
+    isikler = {ad: k["isik"] for ad, k in planlar["kavsaklar"].items()}
+
+    # Adaptif modda karar servisinin komutlarını dinle
+    tuketici = None
+    if arg.kontrol == "adaptif":
+        tuketici = KafkaConsumer(
+            ayar["topic_komut"],
+            bootstrap_servers=ayar["kafka_adresi"],
+            group_id=f"uretici_{deney_id}",
+            auto_offset_reset="latest",
+            value_deserializer=lambda b: json.loads(b.decode("utf-8")),
+        )
+        tuketici.poll(timeout_ms=2000)  # Kafka'ya katılmak için kısa bir ilk bekleme
     baslangic = datetime.now(timezone.utc)  # simülasyonun 0. saniyesine karşılık gelen an
     duvar_bas = time.perf_counter()
     gonderilen = 0
@@ -162,6 +203,9 @@ def main():
                 producer.send(ayar["topic_olcum"], key=k.ad, value=mesaj)
                 gonderilen += 1
 
+            if tuketici is not None:
+                komutlari_uygula(tuketici, producer, ayar, deney_id, isikler, saniye)
+
             if saniye % ayar["rapor_araligi_saniye"] == 0:
                 print(f"t={saniye:>5.0f}s  {ortak['senaryo']:<11} gönderilen={gonderilen}")
 
@@ -173,6 +217,8 @@ def main():
     finally:
         producer.flush()
         producer.close()
+        if tuketici is not None:
+            tuketici.close()
         traci.close()
     print(f"Bitti. Toplam {gonderilen} mesaj gönderildi.")
 
