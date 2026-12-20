@@ -1,8 +1,10 @@
-# Parça 1: temel altyapı (Kafka + ClickHouse + Grafana)
-# Başlat:  docker compose up -d
-# Durum :  docker compose ps -a
-# Durdur:  docker compose down
-# Ayarlar .env dosyasından okunur; .env yoksa ":-" sonrasındaki varsayılanlar geçerlidir.
+# Adaptif trafik sinyal kontrolü: Kafka, ClickHouse, Grafana, Spark ve karar servisi
+# Başlat :  docker compose up -d
+# Durum  :  docker compose ps -a
+# Durdur :  docker compose down
+# Sıfırla:  docker compose down -v   (ClickHouse ve Grafana verisi silinir)
+# SUMO ve üretici bilgisayarın kendisinde çalışır (README: "Çalıştırma").
+# Şifreler .env dosyasından okunur; .env yoksa ":-" sonrasındaki varsayılanlar geçerlidir.
 
 name: adaptif-trafik
 
