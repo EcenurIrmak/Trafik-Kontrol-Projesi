@@ -8,6 +8,8 @@
   "planlar": "sumo/veri/planlar.json",
   "talep": "sumo/veri/talep.json",
   "bitis_saniye": 2700,
+  "bosaltma_aciklama": "Deneylerde 2700. saniyeden sonra yeni araç gelmez; ağda kalan araçlar en geç bu saniyeye kadar yolculuğunu bitirir.",
+  "bosaltma_bitis_saniye": 3500,
   "hiz_carpani": 5,
   "rapor_araligi_saniye": 60,
   "yaklasimlar": {

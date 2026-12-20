@@ -166,7 +166,9 @@ def main():
     if arg.tripinfo:
         # Her aracın seyahat süresi, bekleme, duruş ve CO2 emisyonu bu dosyaya yazılır
         Path(arg.tripinfo).parent.mkdir(parents=True, exist_ok=True)
-        sumo_komutu += ["--tripinfo-output", arg.tripinfo, "--device.emissions.probability", "1"]
+        # write-unfinished: simülasyon bittiğinde yolculuğunu tamamlayamamış araçlar da yazılır
+        sumo_komutu += ["--tripinfo-output", arg.tripinfo, "--device.emissions.probability", "1",
+                        "--tripinfo-output.write-unfinished", "true"]
     traci.start(sumo_komutu)
 
     kavsaklar = [Kavsak(ad, k["isik"], ayar["yaklasimlar"].get(ad, {}), ayar["ek_yollar"].get(ad, {}))
@@ -221,6 +223,17 @@ def main():
                 kalan = saniye / hiz - (time.perf_counter() - duvar_bas)
                 if kalan > 0:
                     time.sleep(kalan)
+        # Boşaltma: talep bitti (yeni araç gelmez) ama ağda ve giriş kuyruğunda araç kalabilir.
+        # Onlar yolculuğunu tamamlasın ki seyahat süresi ve bekleme eksik ölçülmesin.
+        # Bu sürede Kafka'ya veri gönderilmez ve beklenmez (sonuçlar yalnızca tripinfo'ya yazılır).
+        if arg.tripinfo:
+            kalan_arac = traci.simulation.getMinExpectedNumber()
+            print(f"Boşaltma: ağda {kalan_arac} araç kaldı, yolculuklarını bitirmeleri bekleniyor...")
+            while (traci.simulation.getMinExpectedNumber() > 0
+                   and traci.simulation.getTime() < ayar["bosaltma_bitis_saniye"]):
+                traci.simulationStep()
+            print(f"Boşaltma bitti: t={traci.simulation.getTime():.0f}s, "
+                  f"tamamlanamayan araç: {traci.simulation.getMinExpectedNumber()}")
     finally:
         producer.flush()
         producer.close()
