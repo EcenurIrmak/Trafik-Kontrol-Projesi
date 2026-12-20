@@ -1,0 +1,13 @@
+{
+  "aciklama": "Deney otomasyonu. Her kontrol yöntemi her tohumla bir kez çalışır (2 x 3 = 6 deney).",
+  "kontroller": ["sabit", "adaptif"],
+  "tohumlar": [1, 2, 3],
+  "hiz": {"sabit": 0, "adaptif": 5},
+  "spark_hazir_bekleme_saniye": 180,
+  "clickhouse_url": "http://localhost:8123/",
+  "clickhouse_kullanici": "trafik",
+  "clickhouse_sifre": "trafik123",
+  "talep": "sumo/veri/talep.json",
+  "sonuc_klasoru": "sonuclar",
+  "senaryo_adlari": {"S1": "S1 normal", "S2": "S2 yoğun", "S3": "S3 bozulma", "TUMU": "Tümü"}
+}
