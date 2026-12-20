@@ -33,6 +33,7 @@ SONUC = PROJE / AYAR["sonuc_klasoru"]
 # Trafik metrikleri: (kısa ad, ClickHouse ifadesi, okunur ad)
 METRIKLER = [
     ("ort_bekleme_s", "ort_bekleme_s", "Ort. bekleme (sn/araç)"),
+    ("ort_giris_gecikme_s", "ort_giris_gecikme_s", "Ort. ağa giriş gecikmesi (sn/araç)"),
     ("ort_seyahat_s", "ort_seyahat_s", "Ort. seyahat süresi (sn)"),
     ("ort_kuyruk", "ort_kuyruk", "Ort. kuyruk (araç)"),
     ("ort_durus", "ort_durus", "Ort. duruş sayısı (araç başı)"),
@@ -46,7 +47,15 @@ SISTEM = [
     ("ort_gecikme_ms", "Uçtan uca gecikme (ms)"),
     ("kayit_saniye", "İşlenen kayıt/sn"),
     ("plan_degisimi", "Plan değişikliği (deney başına)"),
+    ("tamamlanamayan", "Yolculuğunu tamamlayamayan araç"),
+    ("kayip_kayit_yuzde", "Veri sürekliliği: kayıp kayıt (%)"),
+    ("en_buyuk_aralik_ms", "Veri sürekliliği: en uzun ölçüm aralığı (ms)"),
 ]
+# Sonradan eklenen sütunlar: eski bir veritabanında tablo varsa bunlar eklenir
+YENI_SUTUNLAR = {
+    "ort_giris_gecikme_s": "Float32", "tamamlanamayan": "UInt32",
+    "kayip_kayit_yuzde": "Float32", "en_buyuk_aralik_ms": "Float32",
+}
 
 
 # ---------------------------------------------------------------- ClickHouse
@@ -70,6 +79,8 @@ def ch_json(sorgu):
 def tablo_hazirla():
     ch((PROJE / "clickhouse/02_deney_sonuc.sql").read_text(encoding="utf-8")
        .split("\n", 2)[2])  # baştaki iki yorum satırını atla
+    for ad, tip in YENI_SUTUNLAR.items():
+        ch(f"ALTER TABLE trafik.deney_sonuc ADD COLUMN IF NOT EXISTS {ad} {tip}")
 
 
 # ---------------------------------------------------------------- Docker
@@ -107,20 +118,32 @@ def senaryo_bul(sinirlar, saniye):
 
 
 def tripinfo_ozet(dosya, sinirlar):
-    """Araç bazlı SUMO çıktısından senaryo başına trafik metrikleri."""
+    """Araç bazlı SUMO çıktısından senaryo başına trafik metrikleri.
+
+    Giriş gecikmesi (departDelay): yol doluysa araç planlanan anda ağa giremez,
+    girişte bekler. SUMO bu süreyi waitingTime ve duration içine katmaz; burada
+    bekleme ve seyahat süresine eklenir, yoksa en sıkışık durum eksik ölçülür.
+    Araç, planlanan çıkış anının senaryosuna sayılır (gerçek giriş anının değil).
+    """
     araclar = defaultdict(list)
     varis = defaultdict(int)
+    tamamlanamayan = 0
     for t in ET.parse(dosya).getroot().iter("tripinfo"):
+        if float(t.get("arrival")) < 0:
+            tamamlanamayan += 1  # simülasyon bittiğinde hâlâ yoldaydı
+            continue
         sure = float(t.get("duration"))
+        giris = float(t.get("departDelay") or 0)
         e = t.find("emissions")
         kayit = {
-            "seyahat": sure,
-            "bekleme": float(t.get("waitingTime")),
+            "seyahat": sure + giris,
+            "bekleme": float(t.get("waitingTime")) + giris,
+            "giris": giris,
             "durus": float(t.get("waitingCount")),
             "hiz": float(t.get("routeLength")) / sure * 3.6 if sure > 0 else 0.0,
             "co2": float(e.get("CO2_abs")) / 1e6 if e is not None else 0.0,  # mg -> kg
         }
-        s = senaryo_bul(sinirlar, float(t.get("depart")))
+        s = senaryo_bul(sinirlar, float(t.get("depart")) - giris)
         if s:
             araclar[s].append(kayit)
             araclar["TUMU"].append(kayit)
@@ -139,9 +162,11 @@ def tripinfo_ozet(dosya, sinirlar):
         ozet[s] = {
             "arac_sayisi": len(liste),
             "ort_seyahat_s": ort(liste, "seyahat"), "ort_bekleme_s": ort(liste, "bekleme"),
+            "ort_giris_gecikme_s": ort(liste, "giris"),
             "ort_durus": ort(liste, "durus"), "ort_hiz_kmsa": ort(liste, "hiz"),
             "throughput_saat": round(varis[s] / sure_saat, 1),
             "co2_kg": round(sum(k["co2"] for k in liste), 3),
+            "tamamlanamayan": tamamlanamayan,
         }
     return ozet
 
@@ -156,7 +181,13 @@ def clickhouse_ozet(deney_id):
         "SELECT (SELECT avg(gecikme_ms) FROM trafik.uygulama WHERE deney_id = '{d}') AS g, "
         "(SELECT count() FROM trafik.komut WHERE deney_id = '{d}') AS p, "
         "(SELECT count() / greatest(1, dateDiff('second', min(kayit_zamani), max(kayit_zamani))) "
-        " FROM trafik.olcum WHERE deney_id = '{d}') AS h".format(d=deney_id))[0]
+        " FROM trafik.olcum WHERE deney_id = '{d}') AS h, "
+        # Süreklilik 1: her kavşak için her simülasyon saniyesinin bir kaydı olmalı
+        "(SELECT greatest(0, 100 * (1 - count() / ((max(sim_saniye) - min(sim_saniye) + 1) "
+        " * uniqExact(kavsak)))) FROM trafik.olcum WHERE deney_id = '{d}') AS kayip, "
+        # Süreklilik 2: aynı kavşağın art arda iki ölçümü arasındaki en uzun süre
+        "(SELECT max(a) FROM (SELECT arrayMax(arrayDifference(arraySort(groupArray(uretim_ms)))) AS a "
+        " FROM trafik.olcum WHERE deney_id = '{d}' GROUP BY kavsak)) AS aralik".format(d=deney_id))[0]
     return kuyruk, genel
 
 
@@ -183,12 +214,14 @@ def deney_yap(kontrol, tohum):
             "ort_gecikme_ms": round(float(genel["g"] or 0), 1),
             "kayit_saniye": round(float(genel["h"] or 0), 1),
             "plan_degisimi": int(genel["p"]),
+            "kayip_kayit_yuzde": round(float(genel["kayip"] or 0), 2),
+            "en_buyuk_aralik_ms": float(genel["aralik"] or 0),
         })
     ch("INSERT INTO trafik.deney_sonuc FORMAT JSONEachRow",
        "\n".join(json.dumps(r, ensure_ascii=False) for r in satirlar))
     t = trafik.get("TUMU", {})
     print(f"  Bitti: {t.get('arac_sayisi')} araç, ort. bekleme {t.get('ort_bekleme_s')} sn, "
-          f"plan değişimi {genel['p']}", flush=True)
+          f"plan değişimi {genel['p']}, tamamlanamayan {t.get('tamamlanamayan')}", flush=True)
 
 
 # ---------------------------------------------------------------- Rapor
@@ -217,8 +250,12 @@ def rapor():
             b = float(tablo.get(("adaptif", s), {}).get(ad) or 0)
             degisim = round((b - a) / a * 100, 1) if a else None
             satirlar.append([AYAR["senaryo_adlari"][s], okunur, round(a, 2), round(b, 2), degisim])
-    sistem_satir = [[okunur, round(float(sistem.get("sabit", {}).get(ad) or 0), 1),
-                     round(float(sistem.get("adaptif", {}).get(ad) or 0), 1)] for ad, okunur in SISTEM]
+    def sistem_degeri(kontrol, ad):
+        if kontrol == "sabit" and ad == "ort_gecikme_ms":
+            return "ölçülmez"  # sabit kontrolde karar döngüsü yok
+        return round(float(sistem.get(kontrol, {}).get(ad) or 0), 2)
+    sistem_satir = [[okunur, sistem_degeri("sabit", ad), sistem_degeri("adaptif", ad)]
+                    for ad, okunur in SISTEM]
 
     with open(SONUC / "karsilastirma.csv", "w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f, delimiter=";")
@@ -226,8 +263,9 @@ def rapor():
         w.writerows([[], ["Sistem metriği", "Sabit", "Adaptif"]] + sistem_satir)
     md = [f"# Sabit zamanlı / adaptif kontrol karşılaştırması\n",
           f"Değerler {tohum_sayisi} tohumun ortalamasıdır. "
-          "Değişim % = (adaptif - sabit) / sabit x 100. Negatif değer, bekleme, kuyruk, "
-          "duruş ve CO2 için iyileşme; hız ve throughput için kötüleşme demektir.\n",
+          "Değişim % = (adaptif - sabit) / sabit x 100. Negatif değer, bekleme, giriş gecikmesi, "
+          "seyahat süresi, kuyruk, duruş ve CO2 için iyileşme; hız ve throughput için kötüleşme demektir. "
+          "Bekleme ve seyahat süresine aracın ağa girmek için beklediği süre de dahildir.\n",
           "## Trafik metrikleri\n",
           "| Senaryo | Metrik | Sabit | Adaptif | Değişim % |", "|---|---|---|---|---|"]
     md += [f"| {s} | {m} | {a} | {b} | {'' if d is None else d} |" for s, m, a, b, d in satirlar]

@@ -17,6 +17,10 @@ CREATE TABLE IF NOT EXISTS trafik.deney_sonuc
     ort_gecikme_ms    Float32,
     kayit_saniye      Float32,
     plan_degisimi     UInt16,
+    ort_giris_gecikme_s Float32,
+    tamamlanamayan    UInt32,
+    kayip_kayit_yuzde Float32,
+    en_buyuk_aralik_ms Float32,
     kayit_zamani      DateTime64(3) DEFAULT now64(3)
 )
 ENGINE = MergeTree
