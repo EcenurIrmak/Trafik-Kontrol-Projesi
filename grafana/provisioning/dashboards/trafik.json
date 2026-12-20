@@ -741,7 +741,7 @@
             "uid": "clickhouse"
           },
           "editorType": "sql",
-          "rawSql": "SELECT senaryo AS Senaryo, round(avgIf(ort_bekleme_s, kontrol = 'sabit'), 2) AS sabit, round(avgIf(ort_bekleme_s, kontrol = 'adaptif'), 2) AS adaptif FROM trafik.deney_sonuc GROUP BY senaryo ORDER BY senaryo",
+          "rawSql": "SELECT senaryo AS Senaryo, round(avgIf(ort_bekleme_s, kontrol = 'sabit'), 2) AS sabit, round(avgIf(ort_bekleme_s, kontrol = 'adaptif'), 2) AS adaptif FROM trafik.deney_sonuc WHERE deney_id IN (SELECT argMax(deney_id, kayit_zamani) FROM trafik.deney_sonuc GROUP BY kontrol, tohum) GROUP BY senaryo ORDER BY senaryo",
           "queryType": "table",
           "format": 1
         }
@@ -815,7 +815,7 @@
             "uid": "clickhouse"
           },
           "editorType": "sql",
-          "rawSql": "SELECT senaryo AS Senaryo, round(avgIf(ort_seyahat_s, kontrol = 'sabit'), 2) AS sabit, round(avgIf(ort_seyahat_s, kontrol = 'adaptif'), 2) AS adaptif FROM trafik.deney_sonuc GROUP BY senaryo ORDER BY senaryo",
+          "rawSql": "SELECT senaryo AS Senaryo, round(avgIf(ort_seyahat_s, kontrol = 'sabit'), 2) AS sabit, round(avgIf(ort_seyahat_s, kontrol = 'adaptif'), 2) AS adaptif FROM trafik.deney_sonuc WHERE deney_id IN (SELECT argMax(deney_id, kayit_zamani) FROM trafik.deney_sonuc GROUP BY kontrol, tohum) GROUP BY senaryo ORDER BY senaryo",
           "queryType": "table",
           "format": 1
         }
@@ -889,7 +889,7 @@
             "uid": "clickhouse"
           },
           "editorType": "sql",
-          "rawSql": "SELECT senaryo AS Senaryo, round(avgIf(ort_kuyruk, kontrol = 'sabit'), 2) AS sabit, round(avgIf(ort_kuyruk, kontrol = 'adaptif'), 2) AS adaptif FROM trafik.deney_sonuc GROUP BY senaryo ORDER BY senaryo",
+          "rawSql": "SELECT senaryo AS Senaryo, round(avgIf(ort_kuyruk, kontrol = 'sabit'), 2) AS sabit, round(avgIf(ort_kuyruk, kontrol = 'adaptif'), 2) AS adaptif FROM trafik.deney_sonuc WHERE deney_id IN (SELECT argMax(deney_id, kayit_zamani) FROM trafik.deney_sonuc GROUP BY kontrol, tohum) GROUP BY senaryo ORDER BY senaryo",
           "queryType": "table",
           "format": 1
         }
@@ -963,7 +963,7 @@
             "uid": "clickhouse"
           },
           "editorType": "sql",
-          "rawSql": "SELECT senaryo AS `Senaryo`, round((avgIf(ort_bekleme_s, kontrol='adaptif') - avgIf(ort_bekleme_s, kontrol='sabit')) / nullIf(avgIf(ort_bekleme_s, kontrol='sabit'), 0) * 100, 1) AS `Bekleme %`, round((avgIf(ort_seyahat_s, kontrol='adaptif') - avgIf(ort_seyahat_s, kontrol='sabit')) / nullIf(avgIf(ort_seyahat_s, kontrol='sabit'), 0) * 100, 1) AS `Seyahat süresi %`, round((avgIf(ort_kuyruk, kontrol='adaptif') - avgIf(ort_kuyruk, kontrol='sabit')) / nullIf(avgIf(ort_kuyruk, kontrol='sabit'), 0) * 100, 1) AS `Kuyruk %`, round((avgIf(ort_durus, kontrol='adaptif') - avgIf(ort_durus, kontrol='sabit')) / nullIf(avgIf(ort_durus, kontrol='sabit'), 0) * 100, 1) AS `Duruş %`, round((avgIf(ort_hiz_kmsa, kontrol='adaptif') - avgIf(ort_hiz_kmsa, kontrol='sabit')) / nullIf(avgIf(ort_hiz_kmsa, kontrol='sabit'), 0) * 100, 1) AS `Hız %`, round((avgIf(throughput_saat, kontrol='adaptif') - avgIf(throughput_saat, kontrol='sabit')) / nullIf(avgIf(throughput_saat, kontrol='sabit'), 0) * 100, 1) AS `Throughput %`, round((avgIf(co2_kg * 1000 / greatest(arac_sayisi, 1), kontrol='adaptif') - avgIf(co2_kg * 1000 / greatest(arac_sayisi, 1), kontrol='sabit')) / nullIf(avgIf(co2_kg * 1000 / greatest(arac_sayisi, 1), kontrol='sabit'), 0) * 100, 1) AS `CO2 / araç %` FROM trafik.deney_sonuc GROUP BY senaryo ORDER BY senaryo",
+          "rawSql": "SELECT senaryo AS `Senaryo`, round((avgIf(ort_bekleme_s, kontrol='adaptif') - avgIf(ort_bekleme_s, kontrol='sabit')) / nullIf(avgIf(ort_bekleme_s, kontrol='sabit'), 0) * 100, 1) AS `Bekleme %`, round((avgIf(ort_seyahat_s, kontrol='adaptif') - avgIf(ort_seyahat_s, kontrol='sabit')) / nullIf(avgIf(ort_seyahat_s, kontrol='sabit'), 0) * 100, 1) AS `Seyahat süresi %`, round((avgIf(ort_kuyruk, kontrol='adaptif') - avgIf(ort_kuyruk, kontrol='sabit')) / nullIf(avgIf(ort_kuyruk, kontrol='sabit'), 0) * 100, 1) AS `Kuyruk %`, round((avgIf(ort_durus, kontrol='adaptif') - avgIf(ort_durus, kontrol='sabit')) / nullIf(avgIf(ort_durus, kontrol='sabit'), 0) * 100, 1) AS `Duruş %`, round((avgIf(ort_hiz_kmsa, kontrol='adaptif') - avgIf(ort_hiz_kmsa, kontrol='sabit')) / nullIf(avgIf(ort_hiz_kmsa, kontrol='sabit'), 0) * 100, 1) AS `Hız %`, round((avgIf(throughput_saat, kontrol='adaptif') - avgIf(throughput_saat, kontrol='sabit')) / nullIf(avgIf(throughput_saat, kontrol='sabit'), 0) * 100, 1) AS `Throughput %`, round((avgIf(co2_kg * 1000 / greatest(arac_sayisi, 1), kontrol='adaptif') - avgIf(co2_kg * 1000 / greatest(arac_sayisi, 1), kontrol='sabit')) / nullIf(avgIf(co2_kg * 1000 / greatest(arac_sayisi, 1), kontrol='sabit'), 0) * 100, 1) AS `CO2 / araç %` FROM trafik.deney_sonuc WHERE deney_id IN (SELECT argMax(deney_id, kayit_zamani) FROM trafik.deney_sonuc GROUP BY kontrol, tohum) GROUP BY senaryo ORDER BY senaryo",
           "queryType": "table",
           "format": 1
         }
