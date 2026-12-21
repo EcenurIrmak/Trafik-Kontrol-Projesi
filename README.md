@@ -4,6 +4,9 @@
 
 Makine öğrenmesi kullanılmaz; kontrol, ölçülebilir göstergelere dayanan açıklanabilir bir eşik kuralıdır.
 
+Proje raporu: [Proje Raporu.pdf](Proje%20Raporu.pdf). 
+Deney sonuçları: [sonuclar/karsilastirma.md](sonuclar/karsilastirma.md).
+
 ## Mimari
 
 ```mermaid
